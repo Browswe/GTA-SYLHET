@@ -83,7 +83,7 @@ window.addEventListener('unhandledrejection', e => {
 });
 const {GameRuntime}=await import('./src/core/GameRuntime.js');
 const {PerformanceMonitor}=await import('./src/core/PerformanceMonitor.js');
-const {loadGLBAsset,fitModelToSize,createAnimationController}=await import('./src/world/AssetLoader.js');
+const {loadGLBAsset,fitModelToSize,fitModelToLongestDimension,createAnimationController}=await import('./src/world/AssetLoader.js');
 const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 const gltfLoader=new GLTFLoader();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb8d0);scene.fog=new THREE.Fog(0x9ab8c4,210,850);
@@ -100,9 +100,18 @@ const gameRuntime=new GameRuntime(THREE,scene,{buildChunk:(cx,cz)=>{
  }
  return group;
 }});
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1200);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
+const isMobileDevice=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||innerWidth<760;
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1200);
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:!isMobileDevice,alpha:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
+}catch(webglError){
+ document.querySelector('#game').innerHTML='<div style="position:fixed;inset:0;display:grid;place-content:center;padding:28px;background:#07111b;color:#fff;font:16px system-ui;text-align:center"><h2>SYLHET CITY LIFE</h2><p>এই ডিভাইসে WebGL 3D চালু করা যাচ্ছে না।</p><p style="color:#a9c4d5">Browser-এর Hardware Acceleration চালু করুন অথবা অন্য Browser/ডিভাইসে চেষ্টা করুন।</p></div>';
+ throw webglError;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobileDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
 const performanceMonitor=new PerformanceMonitor(renderer);
-scene.add(new THREE.HemisphereLight(0xdceeff,0x52634a,1.65));const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-100,180,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.bias=-.00025;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x52634a,1.65));const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-100,180,90);sun.castShadow=!isMobileDevice;sun.shadow.mapSize.set(isMobileDevice?512:1024,isMobileDevice?512:1024);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x66815c,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const CENTER={lat:24.8949,lon:91.8687},SCALE=5.1;const project=(lat,lon)=>new THREE.Vector3((lon-CENTER.lon)*101000/SCALE,0,-(lat-CENTER.lat)*111000/SCALE);
 function box(x,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);gameRuntime.physics.addAABB({x:x-w/2,z:z-d/2},{x:x+w/2,z:z+d/2,y:h});return m}
@@ -123,18 +132,18 @@ labels.forEach(([t,lat,lon])=>label(t,project(lat,lon)));
 async function loadOSM(){const q='[out:json][timeout:20];(way["highway"](24.875,91.845,24.92,91.895););out geom;';try{const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));if(!res.ok)throw Error('OSM unavailable');const data=await res.json();const colors={motorway:0x353b40,trunk:0x3c4145,primary:0x44494d,secondary:0x4b5053,tertiary:0x565b5d,residential:0x686d6d,service:0x777b79};const paths=[];for(const way of data.elements||[]){if(!way.geometry||way.geometry.length<2)continue;const pts=way.geometry.map(n=>project(n.lat,n.lon));const type=way.tags?.highway||'residential';const width=['primary','trunk','motorway'].includes(type)?7:['secondary','tertiary'].includes(type)?5:3;roadLine(pts,width,colors[type]||0x686d6d);paths.push(pts)}if(paths.length){roads.splice(0,roads.length,...paths);toast('OpenStreetMap থেকে সিলেটের রাস্তার ডেটা লোড হয়েছে।');}else throw Error('No roads')}catch(e){toast('OSM ডেটা পাওয়া যায়নি—ডেমো রাস্তা চালু আছে।')}}
 function buildingCluster(){
  const facades=[0xc9bda8,0xd4c8b1,0x9daeb0,0xb7b7b0,0xc2aa8e,0x9baca0];
- for(let i=0;i<115;i++){const x=(Math.random()-.5)*460,z=(Math.random()-.5)*460;if(Math.abs(x)<25||Math.abs(z)<25)continue;
+ for(let i=0;i<(isMobileDevice?42:115);i++){const x=(Math.random()-.5)*460,z=(Math.random()-.5)*460;if(Math.abs(x)<25||Math.abs(z)<25)continue;
   const h=7+Math.random()*30,w=7+Math.random()*12,d=7+Math.random()*13,col=facades[i%facades.length];
   const b=box(x,z,w,h,d,col);b.material.roughness=.88;
   const floors=Math.max(1,Math.floor(h/3.2)),cols=Math.max(2,Math.floor(w/2.5));
-  for(let f=0;f<floors;f++)for(let j=0;j<cols;j++){const wx=x-w/2+(j+.5)*w/cols,wy=f*3.1+2.0;
+  for(let f=0;f<floors;f++)for(let j=0;j<(isMobileDevice?Math.min(cols,2):cols);j++){const wx=x-w/2+(j+.5)*w/cols,wy=f*3.1+2.0;
    for(const side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.15,.07),new THREE.MeshStandardMaterial({color:Math.random()>.18?0x456777:0xd5c08b,metalness:.18,roughness:.32}));win.position.set(wx,wy,z+side*(d/2+.045));scene.add(win)}
   }
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.35,d+.25),mat(0x555b5b));roof.position.set(x,h+.12,z);scene.add(roof);
  }
 }
 function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.28*s,2.3*s,7),mat(0x65452e));trunk.position.set(x,1.15*s,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45*s,10,8),new THREE.MeshStandardMaterial({color:[0x326b43,0x477c45,0x5d8548][Math.floor(Math.random()*3)],roughness:1}));crown.position.set(x,3*s,z);crown.castShadow=true;scene.add(crown)}
-buildingCluster();for(let i=0;i<170;i++){const x=(Math.random()-.5)*520,z=(Math.random()-.5)*520;if(Math.abs(x)>27&&Math.abs(z)>27)tree(x,z,.65+Math.random()*.6)}
+buildingCluster();for(let i=0;i<(isMobileDevice?65:170);i++){const x=(Math.random()-.5)*520,z=(Math.random()-.5)*520;if(Math.abs(x)>27&&Math.abs(z)>27)tree(x,z,.65+Math.random()*.6)}
 function makePerson(color){const g=new THREE.Group();const shirt=new THREE.MeshStandardMaterial({color,roughness:.86});const skin=mat(0xd49a73),pants=mat(0x26384a);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.68,4,10),shirt);torso.position.y=1.18;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),skin);head.position.y=1.88;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.275,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x202020));hair.position.y=1.98;g.add(hair);g.userData.limbs=[];for(const x of [-.48,.48]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.58,4,8),shirt);arm.position.set(x,1.2,0);g.add(arm);g.userData.limbs.push(arm)}for(const x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,8),pants);leg.position.set(x,.48,0);g.add(leg);g.userData.limbs.push(leg)}return g}
 const player=new THREE.Group();player.name='PlayerAssetRoot';scene.add(player);player.position.copy(project(24.895,91.868));
 let characterMixer=null,characterActions={},activeCharacterAction="";
