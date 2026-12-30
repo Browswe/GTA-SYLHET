@@ -1,10 +1,9 @@
 export class AnimationSystem {
-  constructor(){this.mixers=new Set();this.procedural=new Set();}
+  constructor(THREE){this.THREE=THREE;this.mixers=new Set();this.procedural=new Set();}
   add(model,clips=[]){
     if(!clips.length)return null;
-    const THREE=model.userData.THREE;
-    if(!THREE)return null;
-    const mixer=new THREE.AnimationMixer(model);
+    if(!this.THREE)return null;
+    const mixer=new this.THREE.AnimationMixer(model);
     for(const clip of clips)mixer.clipAction(clip).play();
     this.mixers.add(mixer);return mixer;
   }
