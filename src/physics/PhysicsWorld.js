@@ -15,7 +15,7 @@ export class PhysicsWorld {
       if(b.object.position.y<b.groundY){b.object.position.y=b.groundY;b.velocity.y=0;}
       for(const c of this.colliders){
         const p=b.object.position,inside=p.x+b.radius>c.min.x&&p.x-b.radius<c.max.x&&p.z+b.radius>c.min.z&&p.z-b.radius<c.max.z;
-        if(inside&&p.y<c.max.y){const dx=Math.min(Math.abs(p.x-c.min.x),Math.abs(c.max.x-p.x)),dz=Math.min(Math.abs(p.z-c.min.z),Math.abs(c.max.z-p.z);if(dx<dz){p.x=p.x<c.min.x?c.min.x-b.radius:c.max.x+b.radius;b.velocity.x=0;}else{p.z=p.z<c.min.z?c.min.z-b.radius:c.max.z+b.radius;b.velocity.z=0;}}
+        if(inside&&p.y<c.max.y){const dx=Math.min(Math.abs(p.x-c.min.x),Math.abs(c.max.x-p.x)),dz=Math.min(Math.abs(p.z-c.min.z),Math.abs(c.max.z-p.z));if(dx<dz){p.x=p.x<c.min.x?c.min.x-b.radius:c.max.x+b.radius;b.velocity.x=0;}else{p.z=p.z<c.min.z?c.min.z-b.radius:c.max.z+b.radius;b.velocity.z=0;}}
       }
     }
   }
