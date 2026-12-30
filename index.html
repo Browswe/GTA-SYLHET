@@ -32,7 +32,21 @@ window.addEventListener('unhandledrejection', e => {
   box.textContent='Game loading error: '+String(e.reason);
   document.body.appendChild(box);
 });
+const {GameRuntime}=await import('./src/core/GameRuntime.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb8d0);scene.fog=new THREE.Fog(0x9ab8c4,210,850);
+const gameRuntime=new GameRuntime(THREE,scene,{buildChunk:(cx,cz)=>{
+ const group=new THREE.Group(),baseX=cx*180,baseZ=cz*180;
+ const seed=Math.abs((cx*73856093)^(cz*19349663));
+ for(let i=0;i<3;i++){
+  const x=baseX+((seed+i*47)%110)-55,z=baseZ+((seed+i*71)%110)-55;
+  const w=9+(i%2)*4,h=8+(i*7)%15,d=9+(i%3)*3;
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:[0xb9a98f,0x9eafa6,0xc8bda9][i],roughness:.95}));
+  mesh.position.set(x,h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.35,d+.3),new THREE.MeshStandardMaterial({color:0x555b5b}));
+  roof.position.set(x,h+.16,z);group.add(roof);
+ }
+ return group;
+}});
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1200);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceeff,0x52634a,1.65));const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-100,180,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x66815c,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -101,6 +115,6 @@ for(const t of traffic){const p=t.path;if(p.length<2)continue;t.t=(t.t+t.speed*d
 npc.forEach((n,i)=>{n.position.x+=Math.sin(clock.elapsedTime*.6+i)*dt*.8;n.position.z+=Math.cos(clock.elapsedTime*.4+i)*dt*.5});
 if(wanted>0){for(let i=0;i<Math.min(wanted,2);i++){if(!police[i]){const g=makeCar(0x172d55,true);police[i]=g}const g=police[i];const angle=clock.elapsedTime*.4+i*3.1;g.position.lerp(new THREE.Vector3(player.position.x+Math.cos(angle)*18,0,player.position.z+Math.sin(angle)*18),.012);g.lookAt(player.position.x,0,player.position.z);if(g.position.distanceTo(player.position)<5){wanted=0;toast('পুলিশ আপনাকে আটক করেছে। জরিমানা ৳২০০।');money=Math.max(0,money-200);sync()}}}else police.forEach(g=>g.visible=false);
 marker.rotation.y+=dt;marker.position.y=.25+Math.sin(clock.elapsedTime*2)*.2;rainDrops.forEach(p=>{const a=p.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*(weather==='storm'?42:28);if(y<0)y=45;a.setY(i,y)}a.needsUpdate=true});drawMiniMap()}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);const target=inCar?car:player;const yaw=target.rotation.y+cameraYaw;const horizontal=Math.cos(cameraPitch)*cameraDistance;const desired=new THREE.Vector3(target.position.x+Math.sin(yaw)*horizontal,target.position.y+3.2+Math.sin(cameraPitch)*cameraDistance,target.position.z+Math.cos(yaw)*horizontal);camera.position.lerp(desired,.12);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);renderer.render(scene,camera)}loop();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);gameRuntime.update(dt,player);const target=inCar?car:player;const yaw=target.rotation.y+cameraYaw;const horizontal=Math.cos(cameraPitch)*cameraDistance;const desired=new THREE.Vector3(target.position.x+Math.sin(yaw)*horizontal,target.position.y+3.2+Math.sin(cameraPitch)*cameraDistance,target.position.z+Math.cos(yaw)*horizontal);camera.position.lerp(desired,.12);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);renderer.render(scene,camera)}loop();
 changeVehicle('car');setWeather('sun');loadOSM();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});sync();toast('স্বাগতম! OSM সিলেট ম্যাপ লোড হচ্ছে…');
 </script></body></html>
