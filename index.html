@@ -8,6 +8,7 @@
 <div id="mission" class="panel"><b id="missionTitle">মিশন ১: জিন্দাবাজার থেকে আম্বরখানা</b><div class="sub" id="missionText">সবুজ মার্কারের কাছে যান। E চাপুন।</div></div>
 <div id="hint" class="panel">WASD / Arrow: চলাফেরা ও গাড়ি চালানো<br>Shift: দ্রুত দৌড় · Space: লাফ<br>মাউস ড্র্যাগ: ক্যামেরা ঘোরান · Wheel: Zoom<br>E: গাড়ি / মিশন / NPC · G: Wanted</div><div id="toast"></div>
 <div id="touch"><button data-k="w">↑</button><div><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button></div></div><div id="actions"><button id="mobileE">E · Action</button><button id="mobileG">G · Wanted</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 let THREE;
 try {
@@ -33,6 +34,8 @@ window.addEventListener('unhandledrejection', e => {
   document.body.appendChild(box);
 });
 const {GameRuntime}=await import('./src/core/GameRuntime.js');
+const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+const gltfLoader=new GLTFLoader();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb8d0);scene.fog=new THREE.Fog(0x9ab8c4,210,850);
 const gameRuntime=new GameRuntime(THREE,scene,{buildChunk:(cx,cz)=>{
  const group=new THREE.Group(),baseX=cx*180,baseZ=cz*180;
@@ -83,6 +86,45 @@ function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18
 buildingCluster();for(let i=0;i<170;i++){const x=(Math.random()-.5)*520,z=(Math.random()-.5)*520;if(Math.abs(x)>27&&Math.abs(z)>27)tree(x,z,.65+Math.random()*.6)}
 function makePerson(color){const g=new THREE.Group();const shirt=new THREE.MeshStandardMaterial({color,roughness:.86});const skin=mat(0xd49a73),pants=mat(0x26384a);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.68,4,10),shirt);torso.position.y=1.18;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),skin);head.position.y=1.88;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.275,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x202020));hair.position.y=1.98;g.add(hair);g.userData.limbs=[];for(const x of [-.48,.48]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.58,4,8),shirt);arm.position.set(x,1.2,0);g.add(arm);g.userData.limbs.push(arm)}for(const x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,8),pants);leg.position.set(x,.48,0);g.add(leg);g.userData.limbs.push(leg)}return g}
 const player=makePerson(0x247fbe);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);player.position.copy(project(24.895,91.868));const car=new THREE.Group();const ch=new THREE.Mesh(new THREE.BoxGeometry(2.5,1,4.6),new THREE.MeshStandardMaterial({color:0xc83d32,metalness:.28,roughness:.38}));ch.position.y=.9;car.add(ch);const cab=new THREE.Mesh(new THREE.BoxGeometry(1.9,.8,2),mat(0x9bc8d8));cab.position.set(0,1.7,-.15);car.add(cab);for(const x of [-1,1])for(const z of [-1.5,1.5]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.25,12),mat(0x15191c));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w)}for(const x of [-.82,.82])for(const z of [-2.31,2.31]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.08),new THREE.MeshStandardMaterial({color:0xffefbd,emissive:0x665022}));lamp.position.set(x,1,z);car.add(lamp)}car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});car.position.copy(project(24.8954,91.869));scene.add(car);
+
+// Real rigged character + animation clips (CC0 RobotExpressive; procedural fallback remains).
+let characterMixer=null,characterActions={},activeCharacterAction="";
+async function loadRiggedCharacter(){
+ try{
+  const gltf=await gltfLoader.loadAsync('https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb');
+  const model=gltf.scene;model.scale.setScalar(.82);model.position.set(0,0,0);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  player.add(model);player.userData.riggedModel=model;
+  characterMixer=new THREE.AnimationMixer(model);
+  for(const clip of gltf.animations)characterActions[clip.name]=characterMixer.clipAction(clip);
+  playCharacterAnimation('Idle');
+  player.children.filter(o=>o!==model).forEach(o=>o.visible=false);
+  toast('Rigged 3D character ও animation লোড হয়েছে।');
+ }catch(e){console.warn('Rigged character unavailable; procedural character active.',e);}
+}
+function playCharacterAnimation(name){
+ if(!characterMixer)return;
+ const action=characterActions[name]||characterActions['Idle']||Object.values(characterActions)[0];
+ if(!action||activeCharacterAction===name)return;
+ const previous=characterActions[activeCharacterAction];
+ action.reset().fadeIn(.18).play();if(previous&&previous!==action)previous.fadeOut(.18);
+ activeCharacterAction=name;
+}
+loadRiggedCharacter();
+
+// Real GLB vehicle with procedural vehicle fallback.
+let realVehicle=null;
+async function loadVehicleModel(){
+ try{
+  const gltf=await gltfLoader.loadAsync('https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/ferrari.glb');
+  realVehicle=gltf.scene;realVehicle.scale.setScalar(.85);realVehicle.position.set(0,0,0);
+  realVehicle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  car.add(realVehicle);ch.visible=false;cab.visible=false;
+  toast('3D vehicle model লোড হয়েছে।');
+ }catch(e){console.warn('Vehicle GLB unavailable; procedural vehicle active.',e);}
+}
+loadVehicleModel();
+
 const traffic=[];const police=[];function makeCar(color,policeCar=false){const g=new THREE.Group();const a=new THREE.Mesh(new THREE.BoxGeometry(2.3,.9,4.2),mat(color));a.position.y=.85;g.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(1.7,.65,1.8),mat(0x9dc5d3));b.position.y=1.55;g.add(b);if(policeCar){const l=new THREE.Mesh(new THREE.BoxGeometry(1.2,.18,.35),mat(0xff2525));l.position.y=2;g.add(l)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);return g}
 for(let i=0;i<8;i++){const g=makeCar([0x2b83ba,0xe4e4dc,0xd6a12d,0x27835a][i%4]);traffic.push({g,path:roads[i%roads.length],t:(i/8),speed:0.018+Math.random()*.012})}
 const npc=[];for(let i=0;i<12;i++){const n=makePerson([0xe6a23c,0x8856ad,0x3c9b75][i%3]);n.traverse(o=>{if(o.isMesh)o.castShadow=true});n.position.set((Math.random()-.5)*80,0,(Math.random()-.5)*80);scene.add(n);npc.push(n)}
@@ -110,11 +152,11 @@ document.querySelector('#careerSelect').onchange=e=>{career=e.target.value;;toas
 function interact(){const obj=inCar?car:player;if(!inCar&&player.position.distanceTo(car.position)<6){inCar=true;player.visible=false;sync();toast('গাড়িতে উঠেছেন!');return}if(inCar){inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(3,0,0));sync();toast('গাড়ি থেকে নেমেছেন।');return}
 if(player.position.distanceTo(marker.position)<8){const m=missionDefs[missionIndex];money+=m.reward;missionIndex++;if(missionIndex>=missionDefs.length){missionIndex=0;toast('সব মিশন সম্পন্ন! আবার নতুন মিশন শুরু।')}else toast('মিশন সম্পন্ন! ৳'+m.reward+' পেয়েছেন।');setMarker();sync();return}
 const near=npc.find(n=>n.position.distanceTo(player.position)<5);if(near){if(career==='police'&&wanted>0){wanted=Math.max(0,wanted-1);money+=150;toast('অপরাধী আটক! পুরস্কার ৳১৫০।')}else if(career==='doctor'){money+=100;toast('প্রাথমিক চিকিৎসা দিলেন। ৳১০০ পেয়েছেন।')}else if(career==='politician'){money+=50;toast('জনগণের সঙ্গে কথা বললেন। ৳৫০ অনুদান।')}else toast('NPC: ও ভাই, কই যাইরায়? সিলেট শহরর রাস্তা দিয়া আগাইয়া যান!');sync()}else toast('কাছাকাছি কোনো NPC বা মিশন নেই।')}
-const clock=new THREE.Clock(),forward=new THREE.Vector3();let jumpVelocity=0,playerGround=0;function update(dt){const obj=inCar?car:player;const sprint=!inCar&&keys.shift;const speed=inCar?35:(sprint?27:17);const move=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);obj.rotation.y+=turn*dt*(inCar?1.4:2);if(!inCar&&keys[' ' ]&&!keys._jumpLatch){jumpVelocity=7;keys._jumpLatch=true}if(!keys[' '])keys._jumpLatch=false;forward.set(Math.sin(obj.rotation.y),0,Math.cos(obj.rotation.y));obj.position.addScaledVector(forward,-move*speed*dt);if(!inCar){jumpVelocity-=19*dt;player.position.y=Math.max(playerGround,player.position.y+jumpVelocity*dt);if(player.position.y===playerGround)jumpVelocity=0;player.userData.limbs?.forEach((limb,i)=>{limb.rotation.x=move?Math.sin(clock.elapsedTime*(sprint?15:10)+i*Math.PI)*.65:0});}obj.position.x=THREE.MathUtils.clamp(obj.position.x,-330,330);obj.position.z=THREE.MathUtils.clamp(obj.position.z,-330,330);if(inCar)player.position.copy(car.position);
+const clock=new THREE.Clock(),forward=new THREE.Vector3();let jumpVelocity=0,playerGround=0;function update(dt){const obj=inCar?car:player;const sprint=!inCar&&keys.shift;const speed=inCar?35:(sprint?27:17);const move=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);obj.rotation.y+=turn*dt*(inCar?1.4:2);if(!inCar&&keys[' ' ]&&!keys._jumpLatch){jumpVelocity=7;keys._jumpLatch=true}if(!keys[' '])keys._jumpLatch=false;forward.set(Math.sin(obj.rotation.y),0,Math.cos(obj.rotation.y));obj.position.addScaledVector(forward,-move*speed*dt);if(!inCar){jumpVelocity-=19*dt;player.position.y=Math.max(playerGround,player.position.y+jumpVelocity*dt);if(player.position.y===playerGround)jumpVelocity=0;player.userData.limbs?.forEach((limb,i)=>{limb.rotation.x=move?Math.sin(clock.elapsedTime*(sprint?15:10)+i*Math.PI)*.65:0});if(characterMixer){const anim=player.position.y>playerGround+.05?'Jump':move?(sprint?'Running':'Walking'):'Idle';playCharacterAnimation(anim);}}obj.position.x=THREE.MathUtils.clamp(obj.position.x,-330,330);obj.position.z=THREE.MathUtils.clamp(obj.position.z,-330,330);if(inCar)player.position.copy(car.position);
 for(const t of traffic){const p=t.path;if(p.length<2)continue;t.t=(t.t+t.speed*dt)%(p.length-1);const i=Math.floor(t.t),f=t.t-i,a=p[i],b=p[Math.min(i+1,p.length-1)];t.g.position.set(THREE.MathUtils.lerp(a.x,b.x,f),0,THREE.MathUtils.lerp(a.z,b.z,f));t.g.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)}
 npc.forEach((n,i)=>{n.position.x+=Math.sin(clock.elapsedTime*.6+i)*dt*.8;n.position.z+=Math.cos(clock.elapsedTime*.4+i)*dt*.5});
 if(wanted>0){for(let i=0;i<Math.min(wanted,2);i++){if(!police[i]){const g=makeCar(0x172d55,true);police[i]=g}const g=police[i];const angle=clock.elapsedTime*.4+i*3.1;g.position.lerp(new THREE.Vector3(player.position.x+Math.cos(angle)*18,0,player.position.z+Math.sin(angle)*18),.012);g.lookAt(player.position.x,0,player.position.z);if(g.position.distanceTo(player.position)<5){wanted=0;toast('পুলিশ আপনাকে আটক করেছে। জরিমানা ৳২০০।');money=Math.max(0,money-200);sync()}}}else police.forEach(g=>g.visible=false);
 marker.rotation.y+=dt;marker.position.y=.25+Math.sin(clock.elapsedTime*2)*.2;rainDrops.forEach(p=>{const a=p.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*(weather==='storm'?42:28);if(y<0)y=45;a.setY(i,y)}a.needsUpdate=true});drawMiniMap()}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);gameRuntime.update(dt,player);const target=inCar?car:player;const yaw=target.rotation.y+cameraYaw;const horizontal=Math.cos(cameraPitch)*cameraDistance;const desired=new THREE.Vector3(target.position.x+Math.sin(yaw)*horizontal,target.position.y+3.2+Math.sin(cameraPitch)*cameraDistance,target.position.z+Math.cos(yaw)*horizontal);camera.position.lerp(desired,.12);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);renderer.render(scene,camera)}loop();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);if(characterMixer)characterMixer.update(dt);gameRuntime.update(dt,player);const target=inCar?car:player;const yaw=target.rotation.y+cameraYaw;const horizontal=Math.cos(cameraPitch)*cameraDistance;const desired=new THREE.Vector3(target.position.x+Math.sin(yaw)*horizontal,target.position.y+3.2+Math.sin(cameraPitch)*cameraDistance,target.position.z+Math.cos(yaw)*horizontal);camera.position.lerp(desired,.12);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);renderer.render(scene,camera)}loop();
 changeVehicle('car');setWeather('sun');loadOSM();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});sync();toast('স্বাগতম! OSM সিলেট ম্যাপ লোড হচ্ছে…');
 </script></body></html>
