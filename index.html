@@ -174,11 +174,7 @@ async function rebuildDetailedVehicle(type){
   car.add(detailedVehicle);toast('রিয়েল 3D vehicle loaded: '+type);
  }catch(error){console.error(error);toast('Vehicle GLB পাওয়া যায়নি: '+(paths[type]||paths.car));}
 }
-rebuildDetailedVehicle('car');
-// Replace the placeholder box car with a detailed Bangladesh-style vehicle mesh.
-ch.visible=false;cab.visible=false;car.children.filter(o=>o!==ch&&o!==cab).forEach(o=>o.visible=false);
-let detailedVehicle=null;
-rebuildDetailedVehicle('car');
+// Detailed vehicle is loaded once by the call above; no placeholder meshes are required.
 const vehiclePhysicsBody=gameRuntime.physics.addBody(car,{radius:1.45,groundY:0});vehiclePhysicsBody.useGravity=false;
 function playCharacterAnimation(name){
  if(!characterMixer)return;
