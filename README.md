@@ -19,3 +19,11 @@ Open the repository with a local web server (VS Code Live Server is convenient),
 - Follow camera behind the player or vehicle, with mouse orbit and zoom.
 - Sprint and jump controls.
 - Still a lightweight browser prototype: no production character rigging, motion-capture animations, detailed interiors, full Sylhet Division geography, or full GTA-scale story campaign yet.
+
+
+## Character selection and separate profiles
+- A profile must be selected or created before entering the game.
+- Each profile stores one character identity (name, gender presentation, outfit) and its own career, money, wanted level and mission progress.
+- To play as another character, create a separate profile. You cannot add a second character to an existing profile.
+- Use **প্রোফাইল বদল** in-game to return to profile selection and switch or create another profile.
+- Saves use browser localStorage on the same browser/device; they are not cloud-synced and may be lost if browser site data is cleared.
