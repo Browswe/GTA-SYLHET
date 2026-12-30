@@ -88,8 +88,7 @@ window.addEventListener('unhandledrejection', e => {
 const {GameRuntime}=await import('./src/core/GameRuntime.js');
 const {PerformanceMonitor}=await import('./src/core/PerformanceMonitor.js');
 const {loadGLBAsset,fitModelToSize,fitModelToLongestDimension,createAnimationController}=await import('./src/world/AssetLoader.js');
-const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-const gltfLoader=new GLTFLoader();
+// GLTFLoader loads lazily only when optional GLB assets are requested.
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb8d0);scene.fog=new THREE.Fog(0x9ab8c4,210,850);
 const gameRuntime=new GameRuntime(THREE,scene,{buildChunk:(cx,cz)=>{
  const group=new THREE.Group(),baseX=cx*180,baseZ=cz*180;
