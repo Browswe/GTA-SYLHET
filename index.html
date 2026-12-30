@@ -99,19 +99,7 @@ const vehiclePhysicsBody=gameRuntime.physics.addBody(car,{radius:1.45,groundY:0}
 
 // Real rigged character + animation clips (CC0 RobotExpressive; procedural fallback remains).
 let characterMixer=null,characterActions={},activeCharacterAction="";
-async function loadRiggedCharacter(){
- try{
-  const gltf=await gltfLoader.loadAsync('https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb');
-  const model=gltf.scene;model.scale.setScalar(.82);model.position.set(0,0,0);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  player.add(model);player.userData.riggedModel=model;
-  characterMixer=new THREE.AnimationMixer(model);
-  for(const clip of gltf.animations)characterActions[clip.name]=characterMixer.clipAction(clip);
-  playCharacterAnimation('Idle');
-  player.children.filter(o=>o!==model).forEach(o=>o.visible=false);
-  toast('Rigged 3D character ও animation লোড হয়েছে।');
- }catch(e){console.warn('Rigged character unavailable; procedural character active.',e);}
-}
+async function loadRiggedCharacter(){ /* Use the locally generated realistic human mesh; no cartoon robot fallback. */ }
 function playCharacterAnimation(name){
  if(!characterMixer)return;
  const action=characterActions[name]||characterActions['Idle']||Object.values(characterActions)[0];
