@@ -35,6 +35,7 @@ window.addEventListener('unhandledrejection', e => {
 });
 const {GameRuntime}=await import('./src/core/GameRuntime.js');
 const {PerformanceMonitor}=await import('./src/core/PerformanceMonitor.js');
+const {createRealisticPerson,createRealisticVehicle}=await import('./src/world/RealisticAssets.js');
 const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 const gltfLoader=new GLTFLoader();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb8d0);scene.fog=new THREE.Fog(0x9ab8c4,210,850);
@@ -87,8 +88,13 @@ function buildingCluster(){
 function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.28*s,2.3*s,7),mat(0x65452e));trunk.position.set(x,1.15*s,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45*s,10,8),new THREE.MeshStandardMaterial({color:[0x326b43,0x477c45,0x5d8548][Math.floor(Math.random()*3)],roughness:1}));crown.position.set(x,3*s,z);crown.castShadow=true;scene.add(crown)}
 buildingCluster();for(let i=0;i<170;i++){const x=(Math.random()-.5)*520,z=(Math.random()-.5)*520;if(Math.abs(x)>27&&Math.abs(z)>27)tree(x,z,.65+Math.random()*.6)}
 function makePerson(color){const g=new THREE.Group();const shirt=new THREE.MeshStandardMaterial({color,roughness:.86});const skin=mat(0xd49a73),pants=mat(0x26384a);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.68,4,10),shirt);torso.position.y=1.18;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),skin);head.position.y=1.88;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.275,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x202020));hair.position.y=1.98;g.add(hair);g.userData.limbs=[];for(const x of [-.48,.48]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.58,4,8),shirt);arm.position.set(x,1.2,0);g.add(arm);g.userData.limbs.push(arm)}for(const x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,8),pants);leg.position.set(x,.48,0);g.add(leg);g.userData.limbs.push(leg)}return g}
-const player=makePerson(0x247fbe);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);player.position.copy(project(24.895,91.868));
+const player=createRealisticPerson(THREE,0x245b78);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);player.position.copy(project(24.895,91.868));
 const playerPhysicsBody=gameRuntime.physics.addBody(player,{radius:.55,groundY:0});playerPhysicsBody.useGravity=false;const car=new THREE.Group();const ch=new THREE.Mesh(new THREE.BoxGeometry(2.5,1,4.6),new THREE.MeshStandardMaterial({color:0xc83d32,metalness:.28,roughness:.38}));ch.position.y=.9;car.add(ch);const cab=new THREE.Mesh(new THREE.BoxGeometry(1.9,.8,2),mat(0x9bc8d8));cab.position.set(0,1.7,-.15);car.add(cab);for(const x of [-1,1])for(const z of [-1.5,1.5]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.25,12),mat(0x15191c));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w)}for(const x of [-.82,.82])for(const z of [-2.31,2.31]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.08),new THREE.MeshStandardMaterial({color:0xffefbd,emissive:0x665022}));lamp.position.set(x,1,z);car.add(lamp)}car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});car.position.copy(project(24.8954,91.869));scene.add(car);
+// Replace the placeholder box car with a detailed Bangladesh-style vehicle mesh.
+ch.visible=false;cab.visible=false;car.children.filter(o=>o!==ch&&o!==cab).forEach(o=>o.visible=false);
+let detailedVehicle=null;
+function rebuildDetailedVehicle(type){if(detailedVehicle){car.remove(detailedVehicle);detailedVehicle=null;}detailedVehicle=createRealisticVehicle(THREE,type);car.add(detailedVehicle);}
+rebuildDetailedVehicle('car');
 const vehiclePhysicsBody=gameRuntime.physics.addBody(car,{radius:1.45,groundY:0});vehiclePhysicsBody.useGravity=false;
 
 // Real rigged character + animation clips (CC0 RobotExpressive; procedural fallback remains).
@@ -118,16 +124,7 @@ loadRiggedCharacter();
 
 // Real GLB vehicle with procedural vehicle fallback.
 let realVehicle=null;
-async function loadVehicleModel(){
- try{
-  const gltf=await gltfLoader.loadAsync('https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/ferrari.glb');
-  realVehicle=gltf.scene;realVehicle.scale.setScalar(.85);realVehicle.position.set(0,0,0);
-  realVehicle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  car.add(realVehicle);ch.visible=false;cab.visible=false;
-  toast('3D vehicle model লোড হয়েছে।');
- }catch(e){console.warn('Vehicle GLB unavailable; procedural vehicle active.',e);}
-}
-loadVehicleModel();
+async function loadVehicleModel(){ /* Detailed local procedural vehicles are used instead of the cartoon Ferrari demo. */ }
 
 const traffic=[];const police=[];function makeCar(color,policeCar=false){const g=new THREE.Group();const a=new THREE.Mesh(new THREE.BoxGeometry(2.3,.9,4.2),mat(color));a.position.y=.85;g.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(1.7,.65,1.8),mat(0x9dc5d3));b.position.y=1.55;g.add(b);if(policeCar){const l=new THREE.Mesh(new THREE.BoxGeometry(1.2,.18,.35),mat(0xff2525));l.position.y=2;g.add(l)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);return g}
 for(let i=0;i<8;i++){const g=makeCar([0x2b83ba,0xe4e4dc,0xd6a12d,0x27835a][i%4]);traffic.push({g,path:roads[i%roads.length],t:(i/8),speed:0.018+Math.random()*.012})}
@@ -143,7 +140,7 @@ function setWeather(type){weather=type;scene.fog.density=0;scene.fog.near=type==
 function drawMiniMap(){const w=minimap.width,h=minimap.height;mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle='#102a31';mapCtx.fillRect(0,0,w,h);mapCtx.strokeStyle='#657b7b';mapCtx.lineWidth=2;for(const path of roads){if(path.length<2)continue;mapCtx.beginPath();path.forEach((p,i)=>{const x=w/2+(p.x-player.position.x)*.34,y=h/2+(p.z-player.position.z)*.34;if(i===0)mapCtx.moveTo(x,y);else mapCtx.lineTo(x,y)});mapCtx.stroke()}mapCtx.fillStyle='#32ef9b';mapCtx.beginPath();mapCtx.arc(w/2+(marker.position.x-player.position.x)*.34,h/2+(marker.position.z-player.position.z)*.34,4,0,Math.PI*2);mapCtx.fill();mapCtx.fillStyle='#fff';mapCtx.beginPath();mapCtx.arc(w/2,h/2,4,0,Math.PI*2);mapCtx.fill();}
 function saveGame(){try{localStorage.setItem('sylhetCityLifeSave',JSON.stringify({money,wanted,career,missionIndex,vehicleType,weather,position:{x:player.position.x,z:player.position.z},car:{x:car.position.x,z:car.position.z}}));toast('গেম সেভ হয়েছে।');}catch(e){toast('সেভ করা যায়নি—ব্রাউজার স্টোরেজ পরীক্ষা করুন।')}}
 function loadGame(){try{const s=JSON.parse(localStorage.getItem('sylhetCityLifeSave')||'null');if(!s){toast('কোনো সেভ ফাইল পাওয়া যায়নি।');return}money=s.money??500;wanted=s.wanted??0;career=s.career||'citizen';missionIndex=Math.min(s.missionIndex??0,missionDefs.length-1);vehicleType=s.vehicleType||'car';player.position.set(s.position?.x||0,0,s.position?.z||0);car.position.set(s.car?.x||player.position.x+4,0,s.car?.z||player.position.z+4);document.querySelector('#careerSelect').value=career;document.querySelector('#vehicleSelect').value=vehicleType;document.querySelector('#weatherSelect').value=s.weather||'sun';setWeather(s.weather||'sun');setMarker();sync();toast('সেভ করা গেম লোড হয়েছে।')}catch(e){toast('সেভ ফাইল পড়া যায়নি।')}}
-function changeVehicle(type){vehicleType=type;const colors={car:0xc83d32,cng:0x169b68,bus:0xe2b33a,pickup:0x4c83b8};ch.material.color.setHex(colors[type]||colors.car);const dims={car:[2.5,1,4.6],cng:[1.8,.9,2.8],bus:[2.8,1.8,7.5],pickup:[2.6,1.1,5.4]}[type];ch.scale.set(dims[0]/2.5,dims[1],dims[2]/4.6);cab.visible=type!=='cng';cab.scale.set(type==='bus'?1.25:1,type==='bus'?1.8:1,type==='bus'?2.1:1);toast('যানবাহন নির্বাচন: '+type.toUpperCase()+' — E চাপুন উঠতে।')}
+function changeVehicle(type){vehicleType=type;rebuildDetailedVehicle(type);toast('যানবাহন নির্বাচন: '+({car:'প্রাইভেট কার',cng:'বাংলাদেশি CNG',bus:'লোকাল বাস',pickup:'পিকআপ'}[type]||type)+' — E চাপুন উঠতে।')}
 document.querySelector('#weatherSelect').onchange=e=>setWeather(e.target.value);
 document.querySelector('#vehicleSelect').onchange=e=>changeVehicle(e.target.value);
 document.querySelector('#saveGameBtn').onclick=saveGame;
