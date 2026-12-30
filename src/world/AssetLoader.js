@@ -26,3 +26,19 @@ export function createAnimationController(THREE,root,clips=[]){
  }
  return {mixer,actions};
 }
+
+export function fitModelToLongestDimension(THREE,root,targetLength){
+ root.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(root);
+ const size=bounds.getSize(new THREE.Vector3());
+ const longest=Math.max(size.x,size.y,size.z,0.001);
+ root.scale.multiplyScalar(targetLength/longest);
+ root.updateMatrixWorld(true);
+ const fitted=new THREE.Box3().setFromObject(root);
+ const center=fitted.getCenter(new THREE.Vector3());
+ root.position.x-=center.x;
+ root.position.z-=center.z;
+ root.position.y-=fitted.min.y;
+ root.updateMatrixWorld(true);
+ return root;
+}
