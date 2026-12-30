@@ -1,13 +1,61 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYLHET CITY LIFE</title>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#07111b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>SYLHET CITY LIFE</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#07111b;color:#eef7ff;font:14px system-ui,Arial;overflow:hidden}#game{position:fixed;inset:0}canvas{display:block}.panel{background:#07111bdf;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.brand{font-weight:900;letter-spacing:1px;color:#8de4c0}.sub{font-size:11px;color:#c1d0dd}.stats{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px}.stats b{color:#8de4c0}#mission{position:fixed;left:12px;bottom:12px;max-width:330px}#hint{position:fixed;right:12px;bottom:12px;text-align:right;font-size:12px}#toast{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:#102638ed;padding:10px 16px;border-radius:12px;border:1px solid #8de4c055;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}select,button{background:#18374a;color:#fff;border:1px solid #7fd9b577;border-radius:9px;padding:7px 9px;font-weight:700}#career{position:fixed;top:76px;left:12px;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:5px;flex-wrap:wrap;z-index:4}#minimap{position:fixed;right:14px;top:112px;width:150px;height:150px;border:2px solid #8de4c0;border-radius:50%;background:#07111bdc;box-shadow:0 8px 24px #0008;z-index:3}#touch{position:fixed;bottom:120px;left:12px;display:none;gap:6px}#actions{position:fixed;bottom:120px;right:12px;display:none;gap:6px;flex-direction:column}@media(max-width:700px){#minimap{width:105px;height:105px;top:158px;right:10px}#career{top:72px;max-width:calc(100vw - 20px)}#touch,#actions{display:flex}.stats{max-width:210px;gap:5px}.panel{padding:7px 9px}#mission{bottom:8px;max-width:190px;font-size:12px}#hint{bottom:8px;max-width:180px;font-size:10px}#career{top:74px}.brand{font-size:13px}}
+*{box-sizing:border-box}body{margin:0;background:#07111b;color:#eef7ff;font:14px system-ui,Arial;overflow:hidden}#game{position:fixed;inset:0}canvas{display:block}.panel{background:#07111bdf;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.brand{font-weight:900;letter-spacing:1px;color:#8de4c0}.sub{font-size:11px;color:#c1d0dd}.stats{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px}.stats b{color:#8de4c0}#mission{position:fixed;left:12px;bottom:12px;max-width:330px}#hint{position:fixed;right:12px;bottom:12px;text-align:right;font-size:12px}#toast{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:#102638ed;padding:10px 16px;border-radius:12px;border:1px solid #8de4c055;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}select,button{background:#18374a;color:#fff;border:1px solid #7fd9b577;border-radius:9px;padding:7px 9px;font-weight:700}#career{position:fixed;top:76px;left:12px;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:5px;flex-wrap:wrap;z-index:4}#minimap{position:fixed;right:14px;top:112px;width:150px;height:150px;border:2px solid #8de4c0;border-radius:50%;background:#07111bdc;box-shadow:0 8px 24px #0008;z-index:3}#touch,#actions{display:none}
+#mobileControls{position:fixed;inset:0;z-index:6;display:none;pointer-events:none;touch-action:none}
+#stickBase{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:142px;height:142px;border:2px solid #ffffff70;border-radius:50%;background:#07111b88;box-shadow:0 5px 22px #0007;pointer-events:auto;touch-action:none}
+#stickKnob{position:absolute;left:39px;top:39px;width:60px;height:60px;border-radius:50%;background:#8de4c0d9;border:2px solid #e8fff6;box-shadow:0 3px 12px #0008;transform:translate(0,0)}
+.mobileAction{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
+.mobileAction button{width:62px;height:62px;border-radius:50%;padding:0;font-size:12px;background:#12364bdc;border:2px solid #8de4c0aa;box-shadow:0 4px 16px #0008;touch-action:none}
+.mobileAction button.primary{width:76px;height:76px;background:#12634ddd;font-size:14px}
+.mobileAction button:active{background:#238a68}
+#mobileControls .mobileLabel{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:10px;color:#ffffffa8;text-shadow:0 1px 4px #000;white-space:nowrap}
+@media(max-width:900px),(pointer:coarse){
+ #mobileControls{display:block}
+ #minimap{width:100px;height:100px;top:calc(118px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right))}
+ #career{top:calc(68px + env(safe-area-inset-top));max-width:calc(100vw - 18px);gap:4px}
+ #career label{font-size:10px}#career select,#career button{font-size:11px;padding:6px}
+ #hud{top:env(safe-area-inset-top);left:max(7px,env(safe-area-inset-left));right:max(7px,env(safe-area-inset-right))}
+ .stats{max-width:190px;gap:5px;font-size:10px}.panel{padding:7px 8px}
+ #mission{bottom:calc(10px + env(safe-area-inset-bottom));left:10px;max-width:min(42vw,230px);font-size:11px}
+ #hint{display:none}.brand{font-size:12px}.sub{font-size:9px}
+ body,canvas{overscroll-behavior:none}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #career{max-width:calc(100vw - 12px);left:6px;top:calc(65px + env(safe-area-inset-top))}
+ #minimap{top:calc(155px + env(safe-area-inset-top));width:88px;height:88px}
+ #mission{max-width:44vw}
+ #stickBase{width:124px;height:124px}
+ #stickKnob{left:32px;top:32px;width:56px;height:56px}
+ .mobileAction button{width:54px;height:54px;font-size:10px}
+ .mobileAction button.primary{width:66px;height:66px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #stickBase{width:108px;height:108px;bottom:12px}
+ #stickKnob{left:26px;top:26px;width:52px;height:52px}
+ .mobileAction{bottom:12px;gap:7px}
+ .mobileAction button{width:48px;height:48px}
+ .mobileAction button.primary{width:58px;height:58px}
+ #minimap{width:76px;height:76px;top:calc(82px + env(safe-area-inset-top))}
+ #career{top:calc(54px + env(safe-area-inset-top))}
+ #mission{display:none}
+}
+
 </style></head><body><div id="game"></div>
 <div id="hud"><div class="panel"><div class="brand">SYLHET CITY LIFE</div><div class="sub">3D Open World · Sylhet, Bangladesh · Visual upgrade</div></div><div class="panel stats"><span>৳<b id="money">500</b></span><span>মিশন <b id="missionCount">0/3</b></span><span>Wanted <b id="wanted">0</b> ★</span><span id="carState">পায়ে</span></div></div>
 <div id="career" class="panel"><label for="careerSelect">ক্যারিয়ার </label><select id="careerSelect"><option value="citizen">সাধারণ নাগরিক</option><option value="police">পুলিশ</option><option value="doctor">ডাক্তার</option><option value="politician">রাজনীতিবিদ</option><option value="gangster">গ্যাংস্টার</option></select> <label for="weatherSelect">আবহাওয়া </label><select id="weatherSelect"><option value="sun">রোদ</option><option value="rain">বৃষ্টি</option><option value="fog">কুয়াশা</option><option value="storm">ঝড়</option></select> <label for="vehicleSelect">যান </label><select id="vehicleSelect"><option value="car">কার</option><option value="cng">CNG</option><option value="bus">বাস</option><option value="pickup">পিকআপ</option></select> <button id="saveGameBtn" type="button">সেভ</button> <button id="loadGameBtn" type="button">লোড</button></div><canvas id="minimap" width="180" height="180" aria-label="মিনি ম্যাপ"></canvas>
 <div id="mission" class="panel"><b id="missionTitle">মিশন ১: জিন্দাবাজার থেকে আম্বরখানা</b><div class="sub" id="missionText">সবুজ মার্কারের কাছে যান। E চাপুন।</div></div>
 <div id="hint" class="panel">WASD / Arrow: চলাফেরা ও গাড়ি চালানো<br>Shift: দ্রুত দৌড় · Space: লাফ<br>মাউস ড্র্যাগ: ক্যামেরা ঘোরান · Wheel: Zoom<br>E: গাড়ি / মিশন / NPC · G: Wanted</div><div id="toast"></div>
-<div id="touch"><button data-k="w">↑</button><div><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button></div></div><div id="actions"><button id="mobileE">E · Action</button><button id="mobileG">G · Wanted</button></div>
+<div id="mobileControls" aria-label="Mobile game controls">
+ <div id="stickBase" aria-label="Movement joystick"><div id="stickKnob"></div></div>
+ <div class="mobileAction">
+  <button id="mobileRun" type="button">RUN</button>
+  <button id="mobileJump" type="button">JUMP</button>
+  <button id="mobileG" type="button">WANTED</button>
+  <button id="mobileE" class="primary" type="button">ACTION</button>
+ </div>
+ <div class="mobileLabel">বাম পাশে চলাফেরা · ডান পাশে অ্যাকশন · স্ক্রিন ড্র্যাগ করে ক্যামেরা ঘোরান</div>
+</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 let THREE;
@@ -141,7 +189,20 @@ loadNpcAssets();
 const missionDefs=[{name:'জিন্দাবাজার থেকে আম্বরখানা',lat:24.902,lon:91.872,reward:300,desc:'আম্বরখানার সবুজ মার্কারে পৌঁছান।'},{name:'দরগাহ এলাকায় সাহায্য',lat:24.899,lon:91.87,reward:500,desc:'হযরত শাহজালাল (র.) দরগাহ এলাকায় পৌঁছান।'},{name:'উপশহর ডেলিভারি',lat:24.89,lon:91.885,reward:700,desc:'উপশহরের মার্কারে পৌঁছে কাজ শেষ করুন।'},{name:'টিলাগড় ভ্রমণ',lat:24.884,lon:91.895,reward:650,desc:'টিলাগড়ের সবুজ মার্কারে পৌঁছান।'},{name:'রেলস্টেশন পিকআপ',lat:24.891,lon:91.869,reward:550,desc:'সিলেট রেলওয়ে স্টেশনে পৌঁছান।'},{name:'শহরের বাজার ডেলিভারি',lat:24.894,lon:91.866,reward:800,desc:'বন্দরবাজার এলাকায় পৌঁছান।'},{name:'শহরের পর্যটক গাইড',lat:24.897,lon:91.879,reward:900,desc:'শহরের পর্যটন পয়েন্টে অতিথিকে পৌঁছে দিন।'},{name:'চা-বাগান পণ্য ডেলিভারি',lat:24.887,lon:91.88,reward:1000,desc:'শহরের দক্ষিণ-পূর্ব ডেলিভারি পয়েন্টে পৌঁছান।'}];let missionIndex=0;const marker=new THREE.Mesh(new THREE.CylinderGeometry(2,2,.25,24),new THREE.MeshStandardMaterial({color:0x32ef9b,emissive:0x087d4b}));scene.add(marker);
 function setMarker(){const p=project(missionDefs[missionIndex].lat,missionDefs[missionIndex].lon);marker.position.set(p.x,.2,p.z);document.querySelector('#missionTitle').textContent='মিশন '+(missionIndex+1)+': '+missionDefs[missionIndex].name;document.querySelector('#missionText').textContent=missionDefs[missionIndex].desc+' পুরস্কার ৳'+missionDefs[missionIndex].reward}
 setMarker();
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='g')crime()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);let cameraYaw=0,cameraPitch=.28,cameraDistance=11,dragging=false,lastPointer={x:0,y:0};renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastPointer={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPointer.x)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastPointer.y)*.004,-.15,.85);lastPointer={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,6,22)},{passive:true});document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>keys[k]=true;b.onpointerup=b.onpointerleave=()=>keys[k]=false});document.querySelector('#mobileE').onclick=interact;document.querySelector('#mobileG').onclick=crime;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='g')crime()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);let cameraYaw=0,cameraPitch=.28,cameraDistance=11,dragging=false,lastPointer={x:0,y:0};renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.target!==renderer.domElement)return;dragging=true;lastPointer={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraYaw-=(e.clientX-lastPointer.x)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastPointer.y)*.004,-.15,.85);lastPointer={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,6,22)},{passive:true});// Mobile joystick: pointer events work on iOS Safari and Android Chrome.
+const stickBase=document.querySelector('#stickBase'),stickKnob=document.querySelector('#stickKnob');
+let stickPointer=null,stickX=0,stickY=0;
+function releaseStick(){stickPointer=null;stickX=0;stickY=0;keys.w=keys.s=keys.a=keys.d=false;stickKnob.style.transform='translate(0px,0px)';}
+stickBase.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;stickBase.setPointerCapture(e.pointerId);moveStick(e)});
+stickBase.addEventListener('pointermove',e=>{if(e.pointerId!==stickPointer)return;e.preventDefault();e.stopPropagation();moveStick(e)});
+function moveStick(e){const r=stickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stickX=dx/max;stickY=dy/max;stickKnob.style.transform='translate('+dx+'px,'+dy+'px)';keys.a=stickX<-.22;keys.d=stickX>.22;keys.w=stickY<-.22;keys.s=stickY>.22}
+stickBase.addEventListener('pointerup',e=>{if(e.pointerId===stickPointer)releaseStick()});
+stickBase.addEventListener('pointercancel',releaseStick);
+function bindHold(id,key){const el=document.querySelector(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();keys[key]=true;el.setPointerCapture(e.pointerId)});const end=e=>{e.preventDefault();keys[key]=false};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end)}
+bindHold('#mobileRun','shift');bindHold('#mobileJump',' ');
+document.querySelector('#mobileE').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();interact()});
+document.querySelector('#mobileG').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();crime()});
+
 let inCar=false,money=500,wanted=0,career='citizen',toastTimer;
 let weather='sun',rainDrops=[],vehicleType='car';
 const minimap=document.querySelector('#minimap'),mapCtx=minimap.getContext('2d');
@@ -168,5 +229,5 @@ npc.forEach((n,i)=>{n.position.x+=Math.sin(clock.elapsedTime*.6+i)*dt*.8;n.posit
 if(wanted>0){for(let i=0;i<Math.min(wanted,2);i++){if(!police[i]){const g=makeCar(0x172d55,true);police[i]=g}const g=police[i];const angle=clock.elapsedTime*.4+i*3.1;g.position.lerp(new THREE.Vector3(player.position.x+Math.cos(angle)*18,0,player.position.z+Math.sin(angle)*18),.012);g.lookAt(player.position.x,0,player.position.z);if(g.position.distanceTo(player.position)<5){wanted=0;toast('পুলিশ আপনাকে আটক করেছে। জরিমানা ৳২০০।');money=Math.max(0,money-200);sync()}}}else police.forEach(g=>g.visible=false);
 marker.rotation.y+=dt;marker.position.y=.25+Math.sin(clock.elapsedTime*2)*.2;rainDrops.forEach(p=>{const a=p.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*(weather==='storm'?42:28);if(y<0)y=45;a.setY(i,y)}a.needsUpdate=true});drawMiniMap()}
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);if(characterMixer)characterMixer.update(dt);gameRuntime.update(dt,player);const perf=performanceMonitor.update(dt);document.querySelector('#carState').title='FPS '+perf.fps+' · '+perf.quality+' · DPR '+perf.pixelRatio.toFixed(2);const target=inCar?car:player;const yaw=target.rotation.y+cameraYaw;const horizontal=Math.cos(cameraPitch)*cameraDistance;const desired=new THREE.Vector3(target.position.x+Math.sin(yaw)*horizontal,target.position.y+3.2+Math.sin(cameraPitch)*cameraDistance,target.position.z+Math.cos(yaw)*horizontal);camera.position.lerp(desired,.12);camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);renderer.render(scene,camera)}loop();
-changeVehicle('car');setWeather('sun');loadOSM();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});sync();toast('স্বাগতম! OSM সিলেট ম্যাপ লোড হচ্ছে…');
+changeVehicle('car');setWeather('sun');loadOSM();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1:1.25))});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1:1.25));sync();toast('স্বাগতম! OSM সিলেট ম্যাপ লোড হচ্ছে…');
 </script></body></html>
