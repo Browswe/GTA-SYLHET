@@ -109,7 +109,7 @@ async function rebuildDetailedVehicle(type){
  const paths={car:'./assets/vehicles/car.glb',cng:'./assets/vehicles/cng.glb',bus:'./assets/vehicles/bus.glb',pickup:'./assets/vehicles/pickup.glb'};
  try{
   const asset=await loadGLBAsset(THREE,paths[type]||paths.car);
-  detailedVehicle=asset.scene;fitModelToSize(THREE,detailedVehicle,type==='bus'?5.5:4.5);
+  detailedVehicle=asset.scene;fitModelToLongestDimension(THREE,detailedVehicle,type==='bus'?5.5:4.5);
   detailedVehicle.position.set(0,0,0);detailedVehicle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   car.add(detailedVehicle);toast('রিয়েল 3D vehicle loaded: '+type);
  }catch(error){console.error(error);toast('Vehicle GLB পাওয়া যায়নি: '+(paths[type]||paths.car));}
@@ -131,9 +131,10 @@ function playCharacterAnimation(name){
 loadRiggedCharacter();
 
 const traffic=[];const police=[];function makeCar(color,policeCar=false){const g=new THREE.Group();g.userData.vehicleColor=color;g.userData.policeCar=policeCar;scene.add(g);return g}
-async function loadTrafficAssets(){try{const asset=await loadGLBAsset(THREE,'./assets/vehicles/traffic-car.glb');const template=asset.scene;fitModelToSize(THREE,template,4.2);for(const item of traffic){const clone=template.clone(true);item.g.add(clone);}}catch(error){console.warn('Traffic vehicle GLB missing: add assets/vehicles/traffic-car.glb',error);}}
+async function loadTrafficAssets(){try{const asset=await loadGLBAsset(THREE,'./assets/vehicles/traffic-car.glb');const template=asset.scene;fitModelToLongestDimension(THREE,template,4.2);for(const item of traffic){const clone=template.clone(true);item.g.add(clone);}}catch(error){console.warn('Traffic vehicle GLB missing: add assets/vehicles/traffic-car.glb',error);}}
 
 for(let i=0;i<8;i++){const g=makeCar([0x2b83ba,0xe4e4dc,0xd6a12d,0x27835a][i%4]);traffic.push({g,path:roads[i%roads.length],t:(i/8),speed:0.018+Math.random()*.012})}
+loadTrafficAssets();
 const npc=[];for(let i=0;i<12;i++){const n=new THREE.Group();n.position.set((Math.random()-.5)*80,0,(Math.random()-.5)*80);scene.add(n);npc.push(n)}
 async function loadNpcAssets(){try{const asset=await loadGLBAsset(THREE,'./assets/characters/citizen.glb');const template=asset.scene;fitModelToSize(THREE,template,1.75);for(const n of npc){const clone=template.clone(true);clone.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});n.add(clone);}}catch(error){console.warn('Citizen GLB missing: add assets/characters/citizen.glb',error);}}
 loadNpcAssets();
