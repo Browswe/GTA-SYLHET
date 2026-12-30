@@ -2,41 +2,41 @@
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYLHET CITY LIFE</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#07111b;color:#eef7ff;font:14px system-ui,Arial;overflow:hidden}#game{position:fixed;inset:0}canvas{display:block}.panel{background:#07111bdf;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.brand{font-weight:900;letter-spacing:1px;color:#8de4c0}.sub{font-size:11px;color:#c1d0dd}.stats{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px}.stats b{color:#8de4c0}#mission{position:fixed;left:12px;bottom:12px;max-width:330px}#hint{position:fixed;right:12px;bottom:12px;text-align:right;font-size:12px}#toast{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:#102638ed;padding:10px 16px;border-radius:12px;border:1px solid #8de4c055;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}select,button{background:#18374a;color:#fff;border:1px solid #7fd9b577;border-radius:9px;padding:7px 9px;font-weight:700}#career{position:fixed;top:76px;left:12px}#touch{position:fixed;bottom:120px;left:12px;display:none;gap:6px}#actions{position:fixed;bottom:120px;right:12px;display:none;gap:6px;flex-direction:column}@media(max-width:700px){#touch,#actions{display:flex}.stats{max-width:210px;gap:5px}.panel{padding:7px 9px}#mission{bottom:8px;max-width:190px;font-size:12px}#hint{bottom:8px;max-width:180px;font-size:10px}#career{top:74px}.brand{font-size:13px}}
-#profileScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#06111beF,#102b3bea);backdrop-filter:blur(10px)}#profileBox{width:min(680px,100%);max-height:92vh;overflow:auto;padding:22px;background:#0b1d2a;border:1px solid #7fd9b566;border-radius:20px;box-shadow:0 24px 80px #0009}#profileBox h1{margin:0 0 5px;color:#8de4c0;font-size:clamp(22px,4vw,34px)}#profileBox p{color:#c1d0dd;margin:5px 0 16px}.profileGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}.profileCard{padding:13px;text-align:left;background:#153449;border:1px solid #4b7b8e;border-radius:12px;cursor:pointer}.profileCard.active{border:2px solid #8de4c0;background:#1c4b4d}.profileCard strong,.profileCard span{display:block}.profileCard span{font-size:12px;color:#c1d0dd;margin-top:5px}.profileForm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.profileForm label{display:flex;flex-direction:column;gap:5px;color:#c9d9e5}.profileForm input,.profileForm select{width:100%;padding:10px;background:#102b3d;color:white;border:1px solid #477286;border-radius:9px}.profileActions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.profileActions button{padding:11px 15px;cursor:pointer}#profileNotice{min-height:18px;color:#ffcf7d;font-size:12px}@media(max-width:520px){.profileForm{grid-template-columns:1fr}#profileBox{padding:16px}}</style></head><body><div id="game"></div>
+#profileScreen{pointer-events:auto;position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#06111beF,#102b3bea);backdrop-filter:blur(10px)}#profileBox{width:min(680px,100%);max-height:92vh;overflow:auto;padding:22px;background:#0b1d2a;border:1px solid #7fd9b566;border-radius:20px;box-shadow:0 24px 80px #0009}#profileBox h1{margin:0 0 5px;color:#8de4c0;font-size:clamp(22px,4vw,34px)}#profileBox p{color:#c1d0dd;margin:5px 0 16px}.profileGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}.profileCard{padding:13px;text-align:left;background:#153449;border:1px solid #4b7b8e;border-radius:12px;cursor:pointer}.profileCard.active{border:2px solid #8de4c0;background:#1c4b4d}.profileCard strong,.profileCard span{display:block}.profileCard span{font-size:12px;color:#c1d0dd;margin-top:5px}.profileForm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.profileForm label{display:flex;flex-direction:column;gap:5px;color:#c9d9e5}.profileForm input,.profileForm select{width:100%;padding:10px;background:#102b3d;color:white;border:1px solid #477286;border-radius:9px}.profileActions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.profileActions button{padding:11px 15px;cursor:pointer}#profileNotice{min-height:18px;color:#ffcf7d;font-size:12px}@media(max-width:520px){.profileForm{grid-template-columns:1fr}#profileBox{padding:16px}}</style></head><body><div id="game"></div>
 <section id="profileScreen"><div id="profileBox"><h1>SYLHET CITY LIFE</h1><p>গেম শুরু করার আগে নিজের চরিত্র ও প্রোফাইল বেছে নিন। প্রতিটি প্রোফাইলে থাকবে আলাদা চরিত্র ও আলাদা গেম সেভ।</p><h3>আপনার প্রোফাইল</h3><div id="profileList" class="profileGrid"></div><h3>নতুন প্রোফাইল তৈরি করুন</h3><div class="profileForm"><label>প্রোফাইল / চরিত্রের নাম<input id="newProfileName" maxlength="20" placeholder="যেমন: Rahim"></label><label>চরিত্র নির্বাচন<select id="newProfileGender"><option value="male">পুরুষ চরিত্র</option><option value="female">নারী চরিত্র</option></select></label><label>শুরুর ক্যারিয়ার<select id="newProfileCareer"><option value="citizen">সাধারণ নাগরিক</option><option value="police">পুলিশ</option><option value="doctor">ডাক্তার</option><option value="politician">রাজনীতিবিদ</option><option value="gangster">গ্যাংস্টার</option></select></label><label>চরিত্রের পোশাক<select id="newProfileOutfit"><option value="blue">নীল</option><option value="green">সবুজ</option><option value="red">লাল</option><option value="black">কালো</option><option value="purple">বেগুনি</option></select></label></div><div id="profileNotice">একটি প্রোফাইলে একটি চরিত্র থাকবে। অন্য চরিত্র খেলতে নতুন প্রোফাইল তৈরি করুন।</div><div class="profileActions"><button id="createProfileBtn">＋ নতুন প্রোফাইল তৈরি</button><button id="playProfileBtn">▶ নির্বাচিত প্রোফাইল দিয়ে শুরু</button></div></div></section>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
  let profiles=[],selected=null;
+ const notice=t=>{const n=$('profileNotice');if(n)n.textContent=t};
  try{profiles=JSON.parse(localStorage.getItem('sylhetCityLifeProfiles')||'[]');if(!Array.isArray(profiles))profiles=[];}catch(e){profiles=[]}
- const active=localStorage.getItem('sylhetCityLifeActive');
+ let active=null;try{active=localStorage.getItem('sylhetCityLifeActive')}catch(e){}
  selected=profiles.some(p=>p.id===active)?active:(profiles[0]?.id||null);
  function render(){
-  const list=$('profileList');list.innerHTML='';
+  const list=$('profileList');if(!list)return;list.innerHTML='';
   if(!profiles.length){const d=document.createElement('div');d.className='profileCard';d.textContent='এখনো কোনো প্রোফাইল নেই। নিচে নতুন প্রোফাইল তৈরি করুন।';list.appendChild(d);return}
   profiles.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='profileCard'+(p.id===selected?' active':'');
    const strong=document.createElement('strong');strong.textContent=p.name||'নামহীন';
-   const a=document.createElement('span');a.textContent=(p.gender==='female'?'নারী':'পুরুষ')+' চরিত্র · '+({citizen:'সাধারণ নাগরিক',police:'পুলিশ',doctor:'ডাক্তার',politician:'রাজনীতিবিদ',gangster:'গ্যাংস্টার'}[p.career]||'সাধারণ নাগরিক');
+   const a=document.createElement('span');a.textContent=(p.gender==='female'?'নারী':'পুরুষ')+' চরিত্র · '+(p.career||'citizen');
    const z=document.createElement('span');z.textContent='টাকা ৳'+(p.money??500)+' · মিশন '+(p.missionIndex??0)+'/3';
    b.append(strong,a,z);b.addEventListener('click',()=>{selected=p.id;render()});list.appendChild(b);
   });
  }
- render();
- $('createProfileBtn').addEventListener('click',e=>{
-  e.preventDefault();e.stopImmediatePropagation();
-  const name=$('newProfileName').value.trim();if(!name){$('profileNotice').textContent='প্রোফাইলের নাম লিখুন।';return}
+ function persist(){try{localStorage.setItem('sylhetCityLifeProfiles',JSON.stringify(profiles));return true}catch(e){notice('Browser storage সেভ করতে পারছে না।');return false}}
+ $('createProfileBtn').onclick=function(e){
+  e.preventDefault();const name=$('newProfileName').value.trim();if(!name){notice('প্রোফাইলের নাম লিখুন।');return}
   const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,gender:$('newProfileGender').value,career:$('newProfileCareer').value,outfit:$('newProfileOutfit').value,money:500,wanted:0,missionIndex:0};
-  profiles.push(p);selected=p.id;
-  try{localStorage.setItem('sylhetCityLifeProfiles',JSON.stringify(profiles));}catch(err){$('profileNotice').textContent='ব্রাউজারের স্টোরেজে সেভ করা যাচ্ছে না।';return}
-  render();$('profileNotice').textContent='প্রোফাইল তৈরি হয়েছে। এবার নির্বাচিত প্রোফাইল দিয়ে শুরু চাপুন।';
- },true);
- $('playProfileBtn').addEventListener('click',e=>{
-  e.preventDefault();e.stopImmediatePropagation();
-  const p=profiles.find(x=>x.id===selected);if(!p){$('profileNotice').textContent='আগে একটি প্রোফাইল তৈরি বা নির্বাচন করুন।';return}
-  try{localStorage.setItem('sylhetCityLifeActive',p.id);localStorage.setItem('sylhetCityLifeProfiles',JSON.stringify(profiles));}
-  catch(err){$('profileNotice').textContent='প্রোফাইল সেভ হয়নি। Browser storage চালু করুন।';return}
-  $('profileNotice').textContent='গেম চালু হচ্ছে…';if(typeof window.startProfileGame==='function'){window.startProfileGame(p)}else{setTimeout(()=>location.reload(),250)}
- },true);
+  profiles.push(p);selected=p.id;if(!persist())return;render();notice('প্রোফাইল তৈরি হয়েছে। এবার শুরু চাপুন।');
+ };
+ $('playProfileBtn').onclick=function(e){
+  e.preventDefault();const p=profiles.find(x=>x.id===selected);if(!p){notice('আগে একটি প্রোফাইল তৈরি বা নির্বাচন করুন।');return}
+  try{localStorage.setItem('sylhetCityLifeActive',p.id);localStorage.setItem('sylhetCityLifeProfiles',JSON.stringify(profiles));}catch(err){notice('প্রোফাইল সেভ হয়নি। Browser storage চালু করুন।');return}
+  notice('গেম চালু হচ্ছে…');
+  const screen=$('profileScreen');if(screen)screen.style.display='none';
+  if(typeof window.startProfileGame==='function'){window.startProfileGame(p)}
+  else{notice('গেম ইঞ্জিন লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।')}
+ };
+ render();
 })();
 </script>
 <div id="hud"><div class="panel"><div class="brand">SYLHET CITY LIFE</div><div class="sub">3D Open World · Sylhet, Bangladesh · Visual upgrade</div></div><div class="panel stats"><span>৳<b id="money">500</b></span><span>মিশন <b id="missionCount">0/3</b></span><span>Wanted <b id="wanted">0</b> ★</span><span id="carState">পায়ে</span></div></div>
