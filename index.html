@@ -32,9 +32,9 @@
   e.preventDefault();const p=profiles.find(x=>x.id===selected);if(!p){notice('আগে একটি প্রোফাইল তৈরি বা নির্বাচন করুন।');return}
   try{localStorage.setItem('sylhetCityLifeActive',p.id);localStorage.setItem('sylhetCityLifeProfiles',JSON.stringify(profiles));}catch(err){notice('প্রোফাইল সেভ হয়নি। Browser storage চালু করুন।');return}
   notice('গেম চালু হচ্ছে…');
-  const screen=$('profileScreen');if(screen)screen.style.display='none';
   if(typeof window.startProfileGame==='function'){window.startProfileGame(p)}
-  else{notice('গেম ইঞ্জিন লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।')}
+  else{notice('3D গেম ইঞ্জিন লোড হয়নি। ইন্টারনেট চালু আছে কি না দেখুন, তারপর পেজ রিফ্রেশ করুন।');return}
+  const screen=$('profileScreen');if(screen)screen.style.display='none';
  };
  render();
 })();
@@ -99,8 +99,7 @@ function renderProfiles(){const list=document.querySelector('#profileList');list
 function loadProfile(p){activeProfileId=p.id;selectedProfileId=p.id;money=p.money??500;wanted=p.wanted??0;career=p.career||'citizen';missionIndex=p.missionIndex??0;if(missionIndex>=missionDefs.length)missionIndex=0;profileGender=p.gender||'male';profileOutfit=p.outfit||'blue';player.traverse(o=>{if(o.isMesh&&o.material&&o.geometry?.type==='CapsuleGeometry'){o.material=mat(profileColors[profileOutfit]||profileColors.blue)}});if(player.userData.longHair){player.remove(player.userData.longHair);player.userData.longHair=null}if(profileGender==='female'){const longHair=new THREE.Mesh(new THREE.SphereGeometry(.29,14,12),mat(0x211b20));longHair.scale.set(1.12,1.65,.95);longHair.position.set(0,1.68,-.12);player.add(longHair);player.userData.longHair=longHair}document.querySelector('#careerSelect').value=career;setMarker();sync();document.querySelector('#profileScreen').style.display='none';toast('স্বাগতম, '+p.name+'! আপনার প্রোফাইল লোড হয়েছে।')}
 window.startProfileGame=(p)=>{loadProfile(p)};
 function createProfile(){const name=document.querySelector('#newProfileName').value.trim();if(!name){document.querySelector('#profileNotice').textContent='প্রোফাইলের নাম লিখুন।';return}const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,gender:document.querySelector('#newProfileGender').value,career:document.querySelector('#newProfileCareer').value,outfit:document.querySelector('#newProfileOutfit').value,money:500,wanted:0,missionIndex:0};profiles.push(p);selectedProfileId=p.id;try{localStorage.setItem('sylhetCityLifeProfiles',JSON.stringify(profiles))}catch(e){}renderProfiles();document.querySelector('#profileNotice').textContent='নতুন আলাদা প্রোফাইল তৈরি হয়েছে। এখন “নির্বাচিত প্রোফাইল দিয়ে শুরু” চাপুন।'}
-document.querySelector('#createProfileBtn').onclick=createProfile;document.querySelector('#openProfilesBtn').onclick=()=>{saveActiveProfile();selectedProfileId=activeProfileId;renderProfiles();document.querySelector('#profileScreen').style.display='flex';document.querySelector('#profileNotice').textContent='অন্য চরিত্রে খেলতে আগের প্রোফাইল বেছে নিন অথবা নতুন প্রোফাইল তৈরি করুন।'};
-document.querySelector('#playProfileBtn').onclick=()=>{const p=profiles.find(x=>x.id===selectedProfileId);if(!p){document.querySelector('#profileNotice').textContent='আগে একটি প্রোফাইল তৈরি বা নির্বাচন করুন।';return}loadProfile(p)};
+document.querySelector('#openProfilesBtn').onclick=()=>{saveActiveProfile();selectedProfileId=activeProfileId;renderProfiles();document.querySelector('#profileScreen').style.display='flex';document.querySelector('#profileNotice').textContent='অন্য চরিত্রে খেলতে আগের প্রোফাইল বেছে নিন অথবা নতুন প্রোফাইল তৈরি করুন।'};
 try{profiles=JSON.parse(localStorage.getItem('sylhetCityLifeProfiles')||'[]');if(!Array.isArray(profiles))profiles=[];activeProfileId=localStorage.getItem('sylhetCityLifeActive');}catch(e){profiles=[]}
 selectedProfileId=profiles.some(p=>p.id===activeProfileId)?activeProfileId:(profiles[0]?.id||null);renderProfiles();if(activeProfileId){const saved=profiles.find(p=>p.id===activeProfileId);if(saved)loadProfile(saved)}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2600)}
