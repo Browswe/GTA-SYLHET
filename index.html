@@ -9,7 +9,29 @@
 <div id="hint" class="panel">WASD / Arrow: চলাফেরা ও গাড়ি চালানো<br>Shift: দ্রুত দৌড় · Space: লাফ<br>মাউস ড্র্যাগ: ক্যামেরা ঘোরান · Wheel: Zoom<br>E: গাড়ি / মিশন / NPC · G: Wanted</div><div id="toast"></div>
 <div id="touch"><button data-k="w">↑</button><div><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button></div></div><div id="actions"><button id="mobileE">E · Action</button><button id="mobileG">G · Wanted</button></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (firstError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (secondError) {
+    document.body.innerHTML = '<div style="font:16px system-ui;color:white;background:#07111b;min-height:100vh;padding:30px"><h2>SYLHET CITY LIFE</h2><p>3D Engine লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ Reload করুন।</p><p style="color:#9bb">Three.js CDN পাওয়া যায়নি। GitHub Pages-এ চালাতে ইন্টারনেট প্রয়োজন।</p></div>';
+    throw secondError;
+  }
+}
+window.addEventListener('error', e => {
+  const box=document.createElement('div');
+  box.style='position:fixed;z-index:99999;left:10px;right:10px;top:10px;padding:14px;background:#7b1722;color:white;border-radius:10px;font:13px system-ui;white-space:pre-wrap';
+  box.textContent='Game error: '+(e.message||'Unknown error')+' (line '+(e.lineno||'?')+')';
+  document.body.appendChild(box);
+});
+window.addEventListener('unhandledrejection', e => {
+  const box=document.createElement('div');
+  box.style='position:fixed;z-index:99999;left:10px;right:10px;top:10px;padding:14px;background:#7b1722;color:white;border-radius:10px;font:13px system-ui;white-space:pre-wrap';
+  box.textContent='Game loading error: '+String(e.reason);
+  document.body.appendChild(box);
+});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb8d0);scene.fog=new THREE.Fog(0x9ab8c4,210,850);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1200);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceeff,0x52634a,1.65));const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-100,180,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;sun.shadow.bias=-.00025;scene.add(sun);
