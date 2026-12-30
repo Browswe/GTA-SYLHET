@@ -1,27 +1,25 @@
 # SYLHET CITY LIFE
 
-A small playable 3D browser prototype inspired by Sylhet, Bangladesh.
+An early 3D browser game prototype set around central Sylhet, Bangladesh.
 
-## Play locally
-1. Open this repository and download `index.html`, or clone the repository.
-2. Open it through a local web server (recommended), for example VS Code Live Server.
-3. Keep an internet connection because Three.js is loaded from jsDelivr CDN.
+## Run
+Open the repository with a local web server (VS Code Live Server is convenient), or deploy the repository root to Netlify. Internet is required for Three.js and the optional OpenStreetMap road data.
 
 ## Controls
-- W / A / S / D or arrow keys: move and steer
-- E: enter/exit the car; interact with NPCs or complete the mission nearby
-- On mobile: use the on-screen direction and action buttons
+- W/A/S/D or arrow keys: move / steer
+- E: enter or exit car; interact with a mission or NPC
+- G: commit a crime and increase Wanted level (demo mechanic)
+- Mobile: on-screen direction and action controls
+- Career selector: Citizen, Police, Doctor, Politician, Gangster
 
-## Current prototype features
-- 3D road, simple buildings, trees, player, car and NPCs
-- Basic third-person follow camera
-- Enter/exit and drive a car
-- One simple mission near the green marker; reward ৳300
-- Sample Sylheti/Bangla NPC dialogue
-- Basic mobile touch controls
+## Prototype systems
+- Attempts to load central Sylhet road geometry from OpenStreetMap Overpass (bounded area around Zindabazar); if unavailable, a demo road remains.
+- Named points include Zindabazar, Amberkhana, Hazrat Shahjalal Dargah, Upashahar, Tilagor and Sylhet Railway Station.
+- Basic moving traffic cars and pedestrians.
+- Wanted meter and simple police pursuit / fine loop.
+- Career selector with basic interaction rewards.
+- Three repeatable location missions with cash rewards.
+- Enter/exit and drive a player car.
 
-## Important
-This is an early browser prototype, not the complete GTA-scale game. It does not yet include a real geographic Sylhet map, detailed animations, advanced traffic/police AI, career systems, full story missions, persistent saves, or production-grade vehicle physics. The scene uses placeholder geometry and is intended as a foundation for future development.
-
-## Hosting without GitHub Pages
-You can deploy this repository to Netlify: import the GitHub repository in Netlify and set the publish directory to the repository root. The entry page is `index.html`.
+## Accuracy and limitations
+This is not a complete or survey-accurate Sylhet city recreation. OSM road loading depends on Overpass availability and browser network access; buildings, landmarks, NPCs, traffic and police are simplified placeholder 3D objects. The prototype does not yet have full district coverage, real building footprints/interiors, advanced traffic rules, authentic vehicle physics, complete career storylines, robust collision, or persistent save data. OSM data is © OpenStreetMap contributors (ODbL).
